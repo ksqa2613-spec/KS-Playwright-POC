@@ -1,19 +1,20 @@
 
 import { test, expect } from '@playwright/test';
+import { ToolshopLoginPage } from '../../src/pages/ToolshopLoginPage.js';
 
 test('A1 - Register a new user through API', async ({ request, page }) => {
 
     const timestamp = Date.now();
     const uniqueEmail = `poc${timestamp}@example.com`;
-    const uniquePassword = `Poc@${Date.now()}A1!`;
+    const uniquePassword = `Poc@${timestamp}A1!`;
 
     const userData = {
-        first_name: 'Test',
-        last_name: 'Customer',
+        first_name: 'Komal',
+        last_name: 'Sharma',
         dob: '1998-05-15',
         phone: '08123456789',
         address: {
-            street: 'Test Street',
+            street: 'Street 11',
             city: 'Test City',
             state: 'Test State',
             country: 'IN',
@@ -36,21 +37,22 @@ expect(response.status()).toBe(201);
 const responseBody = await response.json();
 
 expect(responseBody.email).toBe(uniqueEmail);
-expect(responseBody.first_name).toBe('Test');
+expect(responseBody.first_name).toBe('Komal');
 
 // Step 2: Open Toolshop login page
 await page.goto(`${process.env.TOOLSHOP_BASE_URL}/auth/login`);
+const toolshopLoginPage = new ToolshopLoginPage(page);
 
 // Step 3: Verify login page URL
 await expect(page).toHaveURL(/auth\/login/);
 // Enter registered email
-await page.getByPlaceholder('Your email').fill(uniqueEmail);
+await toolshopLoginPage.email.fill(uniqueEmail);
 
 // Enter registered password
-await page.getByPlaceholder('Your password').fill(uniquePassword);
+await toolshopLoginPage.password.fill(uniquePassword);
 
-// Click Login button
-await page.getByRole('button', { name: 'Login' }).click();
+await toolshopLoginPage.loginButton.click();
+
 // Verify successful login
 await expect(page).toHaveURL(/\/account/);
 await expect(page.getByRole('heading', { name: 'My account' })).toBeVisible();
