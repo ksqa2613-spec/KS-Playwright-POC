@@ -1,4 +1,3 @@
-
 import 'dotenv/config';
 import { defineConfig } from '@playwright/test';
 
@@ -6,7 +5,7 @@ export default defineConfig({
 
   testDir: './tests',
   reporter: 'html',
-  workers: 2,
+  workers: 1,
 
   use: {
     baseURL: process.env.ALLEGO_BASE_URL,
